@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { createDatabase, unlockDatabase } from '@/core/kdbx'
 import {
-  Cloud,
   FileKey2,
   FolderOpen,
   KeyRound,
@@ -24,6 +23,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PasswordInput } from '@/components/password-input'
+import { GoogleDriveConnectCard } from '@/features/sync/GoogleDriveConnectCard'
 
 export function UnlockScreen() {
   const navigate = useNavigate()
@@ -270,24 +270,7 @@ export function UnlockScreen() {
             </TabsContent>
 
             <TabsContent value='gdrive'>
-              <div className='flex flex-col gap-3 rounded-lg border border-dashed p-4 text-sm'>
-                <div className='flex items-center gap-2 font-medium'>
-                  <Cloud className='size-4' />
-                  <span>Google Drive Integration</span>
-                </div>
-                <p className='text-muted-foreground'>
-                  Open and sync `.kdbx` files directly from Google Drive using
-                  the Sync &amp; Backup workspace.
-                </p>
-                <Button
-                  type='button'
-                  variant='outline'
-                  onClick={() => void navigate({ to: '/sync' })}
-                >
-                  <Cloud data-icon='inline-start' />
-                  Go to Google Drive Sync
-                </Button>
-              </div>
+              <GoogleDriveConnectCard />
             </TabsContent>
           </Tabs>
         </CardContent>

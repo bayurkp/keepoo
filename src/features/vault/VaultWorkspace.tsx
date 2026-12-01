@@ -43,6 +43,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { DriveSyncActions } from '@/features/sync/DriveSyncActions'
 import { AutoLockWatcher } from './components/AutoLockWatcher'
 import { EntryDetailSheet } from './components/EntryDetailSheet'
 import { GroupTree } from './components/GroupTree'
@@ -178,6 +179,7 @@ export function VaultWorkspace() {
         </div>
 
         <div className='flex flex-wrap items-center gap-2'>
+          <DriveSyncActions />
           <Button
             type='button'
             size='sm'
