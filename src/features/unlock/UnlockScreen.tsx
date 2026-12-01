@@ -1,6 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { createDatabase, unlockDatabase } from '@/core/kdbx'
 import {
   FileKey2,
   FolderOpen,
@@ -9,6 +8,16 @@ import {
   PlusCircle,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import {
+  forgetRememberedVault,
+  getRememberedMeta,
+  type RememberDuration,
+  type RememberedVaultMeta,
+  rememberVaultCredentials,
+  unlockFromRememberedCache,
+} from '@/core/cache'
+import { type RememberProtectionMode } from '@/core/crypto'
+import { createDatabase, unlockDatabase } from '@/core/kdbx'
 import { useVaultStore } from '@/stores/vault-store'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -24,6 +33,10 @@ import { Label } from '@/components/ui/label'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PasswordInput } from '@/components/password-input'
 import { GoogleDriveConnectCard } from '@/features/sync/GoogleDriveConnectCard'
+import {
+  RememberedSessionBanner,
+  RememberMeFields,
+} from './RememberMeControls'
 
 export function UnlockScreen() {
   const navigate = useNavigate()
@@ -35,10 +48,31 @@ export function UnlockScreen() {
   const [error, setError] = useState<string | null>(null)
   const [isBusy, setIsBusy] = useState(false)
 
+  const [rememberDuration, setRememberDuration] =
+    useState<RememberDuration>('off')
+  const [rememberMode, setRememberMode] =
+    useState<RememberProtectionMode>('pin')
+  const [rememberPin, setRememberPin] = useState('')
+  const [rememberedMeta, setRememberedMeta] =
+    useState<RememberedVaultMeta | null>(null)
+
   const [newName, setNewName] = useState('Kepo Vault')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
   const [newKeyFile, setNewKeyFile] = useState<File | null>(null)
+
+  const localVaultId = selectedFile ? `local:${selectedFile.name}` : null
+
+  useEffect(() => {
+    let active = true
+    if (!localVaultId) return
+    void getRememberedMeta(localVaultId).then((meta) => {
+      if (active) setRememberedMeta(meta)
+    })
+    return () => {
+      active = false
+    }
+  }, [localVaultId])
 
   async function handleUnlockLocal(event: React.FormEvent) {
     event.preventDefault()
@@ -55,6 +89,18 @@ export function UnlockScreen() {
         : null
       const credentials = { password, keyFile: keyBytes }
       const db = await unlockDatabase(bytes, credentials)
+
+      if (rememberDuration !== 'off' && localVaultId) {
+        await rememberVaultCredentials({
+          vaultId: localVaultId,
+          label: selectedFile.name,
+          duration: rememberDuration,
+          mode: rememberMode,
+          pin: rememberPin,
+          credentials,
+        })
+      }
+
       openVault({
         db,
         fileName: selectedFile.name,
@@ -68,6 +114,38 @@ export function UnlockScreen() {
     } catch (err) {
       setError(
         err instanceof Error ? err.message : 'Failed to unlock database.'
+      )
+    } finally {
+      setIsBusy(false)
+    }
+  }
+
+  async function handleResumeRemembered(pin?: string) {
+    if (!selectedFile || !localVaultId) return
+    setError(null)
+    setIsBusy(true)
+    try {
+      const credentials = await unlockFromRememberedCache({
+        vaultId: localVaultId,
+        pin,
+      })
+      const bytes = await selectedFile.arrayBuffer()
+      const db = await unlockDatabase(bytes, credentials)
+      openVault({
+        db,
+        fileName: selectedFile.name,
+        sourceKind: 'local',
+        fileSize: bytes.byteLength,
+        lastModifiedTime: new Date(selectedFile.lastModified).toISOString(),
+        credentials,
+      })
+      toast.success(`Resumed ${selectedFile.name}`)
+      await navigate({ to: '/vault' })
+    } catch (err) {
+      const meta = await getRememberedMeta(localVaultId)
+      setRememberedMeta(meta)
+      setError(
+        err instanceof Error ? err.message : 'Failed to resume session.'
       )
     } finally {
       setIsBusy(false)
@@ -163,16 +241,16 @@ export function UnlockScreen() {
               >
                 <div className='flex flex-col gap-2'>
                   <Label htmlFor='kdbx-file-input'>KDBX Database File</Label>
-                  <div className='flex items-center gap-2'>
-                    <Input
-                      id='kdbx-file-input'
-                      type='file'
-                      accept='.kdbx'
-                      onChange={(e) =>
-                        setSelectedFile(e.target.files?.[0] ?? null)
-                      }
-                    />
-                  </div>
+                  <Input
+                    id='kdbx-file-input'
+                    type='file'
+                    accept='.kdbx'
+                    onChange={(e) => {
+                      const next = e.target.files?.[0] ?? null
+                      setSelectedFile(next)
+                      if (!next) setRememberedMeta(null)
+                    }}
+                  />
                   {selectedFile && (
                     <span className='flex items-center gap-1.5 text-xs text-muted-foreground'>
                       <FolderOpen className='size-3.5' />
@@ -181,6 +259,20 @@ export function UnlockScreen() {
                     </span>
                   )}
                 </div>
+
+                {selectedFile && rememberedMeta && (
+                  <RememberedSessionBanner
+                    meta={rememberedMeta}
+                    isBusy={isBusy}
+                    onResume={handleResumeRemembered}
+                    onForget={async () => {
+                      if (!localVaultId) return
+                      await forgetRememberedVault(localVaultId)
+                      setRememberedMeta(null)
+                      toast.success('Cached key purged.')
+                    }}
+                  />
+                )}
 
                 <div className='flex flex-col gap-2'>
                   <Label htmlFor='unlock-password'>Master Password</Label>
@@ -207,6 +299,16 @@ export function UnlockScreen() {
                     </span>
                   )}
                 </div>
+
+                <RememberMeFields
+                  idPrefix='local'
+                  duration={rememberDuration}
+                  onDurationChange={setRememberDuration}
+                  mode={rememberMode}
+                  onModeChange={setRememberMode}
+                  pin={rememberPin}
+                  onPinChange={setRememberPin}
+                />
 
                 <Button type='submit' disabled={isBusy}>
                   <LockOpen data-icon='inline-start' />

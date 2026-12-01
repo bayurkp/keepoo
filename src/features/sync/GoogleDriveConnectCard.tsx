@@ -1,5 +1,16 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
+import { Cloud, FileKey2, FolderSearch, LockOpen } from 'lucide-react'
+import { toast } from 'sonner'
+import {
+  forgetRememberedVault,
+  getRememberedMeta,
+  type RememberDuration,
+  type RememberedVaultMeta,
+  rememberVaultCredentials,
+  unlockFromRememberedCache,
+} from '@/core/cache'
+import { type RememberProtectionMode } from '@/core/crypto'
 import { unlockDatabase } from '@/core/kdbx'
 import {
   GoogleDriveClient,
@@ -8,8 +19,6 @@ import {
   type RemoteFileMetadata,
   requestGoogleAccessToken,
 } from '@/core/storage'
-import { Cloud, FileKey2, FolderSearch, LockOpen } from 'lucide-react'
-import { toast } from 'sonner'
 import { useDriveStore } from '@/stores/drive-store'
 import { useVaultStore } from '@/stores/vault-store'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -18,6 +27,10 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { PasswordInput } from '@/components/password-input'
+import {
+  RememberedSessionBanner,
+  RememberMeFields,
+} from '@/features/unlock/RememberMeControls'
 
 export function GoogleDriveConnectCard() {
   const navigate = useNavigate()
@@ -33,6 +46,27 @@ export function GoogleDriveConnectCard() {
   const [keyFile, setKeyFile] = useState<File | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [isBusy, setIsBusy] = useState(false)
+
+  const [rememberDuration, setRememberDuration] =
+    useState<RememberDuration>('off')
+  const [rememberMode, setRememberMode] =
+    useState<RememberProtectionMode>('pin')
+  const [rememberPin, setRememberPin] = useState('')
+  const [rememberedMeta, setRememberedMeta] =
+    useState<RememberedVaultMeta | null>(null)
+
+  const driveVaultId = pickedMeta ? `gdrive:${pickedMeta.id}` : null
+
+  useEffect(() => {
+    let active = true
+    if (!driveVaultId) return
+    void getRememberedMeta(driveVaultId).then((meta) => {
+      if (active) setRememberedMeta(meta)
+    })
+    return () => {
+      active = false
+    }
+  }, [driveVaultId])
 
   async function handleSignIn() {
     setError(null)
@@ -79,7 +113,7 @@ export function GoogleDriveConnectCard() {
 
   async function handleUnlockDriveFile(event: React.FormEvent) {
     event.preventDefault()
-    if (!pickedBytes || !pickedMeta) return
+    if (!pickedBytes || !pickedMeta || !driveVaultId) return
     setError(null)
     setIsBusy(true)
     try {
@@ -88,6 +122,18 @@ export function GoogleDriveConnectCard() {
         : null
       const credentials = { password, keyFile: keyBytes }
       const db = await unlockDatabase(pickedBytes, credentials)
+
+      if (rememberDuration !== 'off') {
+        await rememberVaultCredentials({
+          vaultId: driveVaultId,
+          label: pickedMeta.name,
+          duration: rememberDuration,
+          mode: rememberMode,
+          pin: rememberPin,
+          credentials,
+        })
+      }
+
       openVault({
         db,
         fileName: pickedMeta.name,
@@ -103,6 +149,39 @@ export function GoogleDriveConnectCard() {
       await navigate({ to: '/vault' })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Invalid credentials.')
+    } finally {
+      setIsBusy(false)
+    }
+  }
+
+  async function handleResumeDriveCache(pin?: string) {
+    if (!pickedBytes || !pickedMeta || !driveVaultId) return
+    setError(null)
+    setIsBusy(true)
+    try {
+      const credentials = await unlockFromRememberedCache({
+        vaultId: driveVaultId,
+        pin,
+      })
+      const db = await unlockDatabase(pickedBytes, credentials)
+      openVault({
+        db,
+        fileName: pickedMeta.name,
+        sourceKind: 'gdrive',
+        sourceId: pickedMeta.id,
+        baseRevision: pickedMeta.headRevisionId,
+        lastSha256: pickedMeta.sha256Checksum ?? null,
+        lastModifiedTime: pickedMeta.modifiedTime || null,
+        fileSize: pickedMeta.size,
+        credentials,
+      })
+      toast.success(`Resumed ${pickedMeta.name}`)
+      await navigate({ to: '/vault' })
+    } catch (err) {
+      setRememberedMeta(await getRememberedMeta(driveVaultId))
+      setError(
+        err instanceof Error ? err.message : 'Failed to resume session.'
+      )
     } finally {
       setIsBusy(false)
     }
@@ -156,6 +235,7 @@ export function GoogleDriveConnectCard() {
                   clearSlot('primary')
                   setPickedMeta(null)
                   setPickedBytes(null)
+                  setRememberedMeta(null)
                 }}
               >
                 Disconnect
@@ -176,6 +256,20 @@ export function GoogleDriveConnectCard() {
                   {(pickedMeta.size / 1024).toFixed(1)} KB
                 </span>
               </div>
+
+              {rememberedMeta && (
+                <RememberedSessionBanner
+                  meta={rememberedMeta}
+                  isBusy={isBusy}
+                  onResume={handleResumeDriveCache}
+                  onForget={async () => {
+                    if (!driveVaultId) return
+                    await forgetRememberedVault(driveVaultId)
+                    setRememberedMeta(null)
+                    toast.success('Cached key purged.')
+                  }}
+                />
+              )}
 
               <div className='flex flex-col gap-1.5'>
                 <Label htmlFor='gdrive-unlock-password'>Master Password</Label>
@@ -203,6 +297,16 @@ export function GoogleDriveConnectCard() {
                   </span>
                 )}
               </div>
+
+              <RememberMeFields
+                idPrefix='gdrive'
+                duration={rememberDuration}
+                onDurationChange={setRememberDuration}
+                mode={rememberMode}
+                onModeChange={setRememberMode}
+                pin={rememberPin}
+                onPinChange={setRememberPin}
+              />
 
               <Button type='submit' disabled={isBusy}>
                 <LockOpen data-icon='inline-start' />
