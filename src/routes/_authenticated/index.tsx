@@ -1,6 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { Dashboard } from '@/features/dashboard'
+import { AppPageShell } from '@/components/layout/app-page-shell'
+import { UnlockScreen } from '@/features/unlock/UnlockScreen'
 
 export const Route = createFileRoute('/_authenticated/')({
-  component: Dashboard,
+  component: () => (
+    <AppPageShell>
+      <UnlockScreen />
+    </AppPageShell>
+  ),
 })

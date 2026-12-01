@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { Menu, X } from 'lucide-react'
+import { KeyRound, Menu, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
   SidebarMenu,
@@ -16,17 +16,24 @@ export function AppTitle() {
       <SidebarMenuItem>
         <SidebarMenuButton
           size='lg'
-          className='gap-0 py-0 hover:bg-transparent active:bg-transparent'
+          className='gap-2 py-0 hover:bg-transparent active:bg-transparent'
           asChild
         >
-          <div>
+          <div className='flex items-center justify-between gap-2'>
             <Link
               to='/'
               onClick={() => setOpenMobile(false)}
-              className='grid flex-1 text-start text-sm leading-tight'
+              className='flex flex-1 items-center gap-2.5 text-start text-sm leading-tight'
             >
-              <span className='truncate font-bold'>Shadcn-Admin</span>
-              <span className='truncate text-xs'>Vite + ShadcnUI</span>
+              <div className='flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground'>
+                <KeyRound className='size-4' />
+              </div>
+              <div className='grid flex-1'>
+                <span className='truncate font-bold tracking-tight'>Kepo</span>
+                <span className='truncate text-xs text-muted-foreground'>
+                  KeePass Web Vault
+                </span>
+              </div>
             </Link>
             <ToggleSidebar />
           </div>

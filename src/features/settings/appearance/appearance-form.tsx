@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form'
 import { ChevronDownIcon } from '@radix-ui/react-icons'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { fonts } from '@/config/fonts'
-import { showSubmittedData } from '@/lib/show-submitted-data'
+import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { useFont } from '@/context/font-provider'
 import { useTheme } from '@/context/theme-provider'
@@ -28,11 +28,10 @@ type AppearanceFormValues = z.infer<typeof appearanceFormSchema>
 
 export function AppearanceForm() {
   const { font, setFont } = useFont()
-  const { theme, setTheme } = useTheme()
+  const { theme, resolvedTheme, setTheme } = useTheme()
 
-  // This can come from your database or API.
-  const defaultValues: Partial<AppearanceFormValues> = {
-    theme: theme as 'light' | 'dark',
+  const defaultValues: AppearanceFormValues = {
+    theme: theme === 'system' ? resolvedTheme : theme,
     font,
   }
 
@@ -42,15 +41,17 @@ export function AppearanceForm() {
   })
 
   function onSubmit(data: AppearanceFormValues) {
-    if (data.font != font) setFont(data.font)
-    if (data.theme != theme) setTheme(data.theme)
-
-    showSubmittedData(data)
+    if (data.font !== font) setFont(data.font)
+    if (data.theme !== theme) setTheme(data.theme)
+    toast.success('Appearance preferences updated.')
   }
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-8'>
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className='flex flex-col gap-8'
+      >
         <FormField
           control={form.control}
           name='font'
@@ -67,9 +68,9 @@ export function AppearanceForm() {
                     )}
                     {...field}
                   >
-                    {fonts.map((font) => (
-                      <option key={font} value={font}>
-                        {font}
+                    {fonts.map((fontOption) => (
+                      <option key={fontOption} value={fontOption}>
+                        {fontOption}
                       </option>
                     ))}
                   </select>
@@ -77,7 +78,7 @@ export function AppearanceForm() {
                 <ChevronDownIcon className='absolute inset-e-3 top-2.5 h-4 w-4 opacity-50' />
               </div>
               <FormDescription className='font-manrope'>
-                Set the font you want to use in the dashboard.
+                Set the font you want to use in Kepo.
               </FormDescription>
               <FormMessage />
             </FormItem>
@@ -90,7 +91,7 @@ export function AppearanceForm() {
             <FormItem>
               <FormLabel>Theme</FormLabel>
               <FormDescription>
-                Select the theme for the dashboard.
+                Select Light or Dark mode (or use the header switch for System).
               </FormDescription>
               <FormMessage />
               <RadioGroup
@@ -104,17 +105,13 @@ export function AppearanceForm() {
                       <RadioGroupItem value='light' className='sr-only' />
                     </FormControl>
                     <div className='items-center rounded-md border-2 border-muted p-1 hover:border-accent'>
-                      <div className='space-y-2 rounded-sm bg-[#ecedef] p-2'>
-                        <div className='space-y-2 rounded-md bg-white p-2 shadow-xs'>
+                      <div className='flex flex-col gap-2 rounded-sm bg-[#ecedef] p-2'>
+                        <div className='flex flex-col gap-2 rounded-md bg-white p-2 shadow-xs'>
                           <div className='h-2 w-20 rounded-lg bg-[#ecedef]' />
                           <div className='h-2 w-25 rounded-lg bg-[#ecedef]' />
                         </div>
-                        <div className='flex items-center space-x-2 rounded-md bg-white p-2 shadow-xs'>
-                          <div className='h-4 w-4 rounded-full bg-[#ecedef]' />
-                          <div className='h-2 w-25 rounded-lg bg-[#ecedef]' />
-                        </div>
-                        <div className='flex items-center space-x-2 rounded-md bg-white p-2 shadow-xs'>
-                          <div className='h-4 w-4 rounded-full bg-[#ecedef]' />
+                        <div className='flex items-center gap-2 rounded-md bg-white p-2 shadow-xs'>
+                          <div className='size-4 rounded-full bg-[#ecedef]' />
                           <div className='h-2 w-25 rounded-lg bg-[#ecedef]' />
                         </div>
                       </div>
@@ -130,17 +127,13 @@ export function AppearanceForm() {
                       <RadioGroupItem value='dark' className='sr-only' />
                     </FormControl>
                     <div className='items-center rounded-md border-2 border-muted bg-popover p-1 hover:bg-accent hover:text-accent-foreground'>
-                      <div className='space-y-2 rounded-sm bg-slate-950 p-2'>
-                        <div className='space-y-2 rounded-md bg-slate-800 p-2 shadow-xs'>
+                      <div className='flex flex-col gap-2 rounded-sm bg-slate-950 p-2'>
+                        <div className='flex flex-col gap-2 rounded-md bg-slate-800 p-2 shadow-xs'>
                           <div className='h-2 w-20 rounded-lg bg-slate-400' />
                           <div className='h-2 w-25 rounded-lg bg-slate-400' />
                         </div>
-                        <div className='flex items-center space-x-2 rounded-md bg-slate-800 p-2 shadow-xs'>
-                          <div className='h-4 w-4 rounded-full bg-slate-400' />
-                          <div className='h-2 w-25 rounded-lg bg-slate-400' />
-                        </div>
-                        <div className='flex items-center space-x-2 rounded-md bg-slate-800 p-2 shadow-xs'>
-                          <div className='h-4 w-4 rounded-full bg-slate-400' />
+                        <div className='flex items-center gap-2 rounded-md bg-slate-800 p-2 shadow-xs'>
+                          <div className='size-4 rounded-full bg-slate-400' />
                           <div className='h-2 w-25 rounded-lg bg-slate-400' />
                         </div>
                       </div>
@@ -155,7 +148,9 @@ export function AppearanceForm() {
           )}
         />
 
-        <Button type='submit'>Update preferences</Button>
+        <Button type='submit' className='w-fit'>
+          Update preferences
+        </Button>
       </form>
     </Form>
   )

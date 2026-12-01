@@ -8,6 +8,7 @@ import { playwright } from '@vitest/browser-playwright'
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: process.env.VITE_BASE_PATH ?? '/',
   plugins: [
     tanstackRouter({
       target: 'react',
@@ -16,7 +17,30 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  worker: {
+    format: 'es',
+  },
+  optimizeDeps: {
+    include: [
+      'react',
+      'react-dom',
+      'hash-wasm',
+      'kdbxweb',
+      'zustand',
+      'sonner',
+      'lucide-react',
+      '@radix-ui/react-alert-dialog',
+      '@radix-ui/react-checkbox',
+      '@radix-ui/react-dialog',
+      '@radix-ui/react-direction',
+      '@radix-ui/react-popover',
+      '@radix-ui/react-select',
+      '@radix-ui/react-switch',
+      '@radix-ui/react-tabs',
+    ],
+  },
   resolve: {
+    dedupe: ['react', 'react-dom'],
     alias: {
       '@': path.resolve(__dirname, './src'),
     },
@@ -30,7 +54,6 @@ export default defineConfig({
       instances: [{ browser: 'chromium' }],
     },
     coverage: {
-      // include: ['src/**/*.{js,jsx,ts,tsx}'], // Uncomment to expand the report to all src/**/* so untested modules appear as 0% coverage.
       exclude: [
         'src/components/ui/**',
         'src/assets/**',
