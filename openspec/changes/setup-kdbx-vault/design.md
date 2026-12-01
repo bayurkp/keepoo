@@ -18,9 +18,8 @@ Kepo starts from the `shadcn-admin` Vite + React 19 + TypeScript + Tailwind CSS 
 
 ## Decisions
 
-1. **KDBX Engine Choice (`bishop-keepass-web` pure-TS vs `kdbxweb` + WASM)**:
-   - Evaluate/adopt `bishop-keepass-web`'s MIT-licensed pure-TS `kdbx` + `argon2` + `chacha20` modules (or wrap `kdbxweb` with Vite WASM config). Pure-TS avoids Vite WASM loading issues on static hosts and already includes KeePass-compatible `mergeIn`; if Argon2 latency is too high for large `m`/`t` parameters, `kdbxweb` + WebWorker WASM can be swapped behind `src/core/kdbx/` interface without changing UI code.
-   - Preserve upstream MIT copyright notices in `THIRD_PARTY_NOTICES.md` and module headers.
+1. **KDBX Engine Choice (`kdbxweb` + `hash-wasm` in a Web Worker)**:
+   - Install `kdbxweb` (MIT) and `hash-wasm` (MIT) via pnpm so all KDBX 3.1/4.x parsing, serialization, Argon2d/Argon2id WASM acceleration, and `merge` run natively in a Web Worker without copying third-party source modules into `src/` or blocking the React UI thread.
 2. **In-Memory Store Only**:
    - Decrypted `Kdbx` instance and unlocked credentials stay strictly in `useVaultStore` (Zustand memory only), cleared on `lock()` and `beforeunload` warning when dirty.
 3. **Route Cleanup**:

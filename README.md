@@ -2,7 +2,7 @@
 
 > Static, client-side KeePass (`.kdbx`) web vault built with React, TypeScript, Vite, and shadcn/ui — designed to open databases directly from cloud storage (starting with Google Drive), compare & back up across drives, and support encrypted short-lived unlock caching.
 
-## Vision & Core Capabilities
+## Core Capabilities
 
 - **100% Client-Side Static SPA**: Deployable on GitHub Pages, Cloudflare Pages, or Netlify with zero backend server. All `.kdbx` decryption and encryption happens strictly in your browser.
 - **Cloud Storage First (Google Drive → OneDrive / Local)**:
@@ -10,7 +10,7 @@
   - **Cross-Drive Backup & Diff**: Connect a secondary Drive / backup target and compare metadata (`size`, `modifiedTime`, `sha256Checksum`, `headRevisionId`) before backing up or merging.
 - **Encrypted "Remember Me" Cache (1 day / 1 week)**:
   - Optional time-bounded master-key/credential cache stored encrypted in `IndexedDB` (AES-256-GCM + WebCrypto / Quick PIN or Passkey unlock options) with explicit one-click revocation.
-- **Light & Dark Mode**: Built-in `light`, `dark`, and `system` theme switching inherited from `shadcn-admin`.
+- **Light & Dark Mode**: Built-in `light`, `dark`, and `system` theme switching.
 
 ## Tech Stack
 
@@ -42,20 +42,16 @@ corepack pnpm test
 - [`DESIGN.md`](./DESIGN.md) — Visual design system, light/dark tokens, typography, and UI craft rules
 - [`AGENTS.md`](./AGENTS.md) — Engineering conventions, directory rules, and OpenSpec workflow
 - [`openspec/`](./openspec) — Feature specifications and active change proposals
-- [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md) — Full licenses and upstream attributions
 
-## References & Acknowledgments
+## Shout-out & References
 
-Kepo builds upon and draws inspiration from the following open-source projects (full license texts in [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)):
+Big thanks to the open-source projects that inspired and helped shape Kepo:
 
-| Project                                                                                 | Author / Org       | License    | How Kepo Uses / References It                                                                            |
-| --------------------------------------------------------------------------------------- | ------------------ | ---------- | -------------------------------------------------------------------------------------------------------- |
-| [shadcn-admin](https://github.com/satnaing/shadcn-admin)                                | Sat Naing          | MIT        | Base dashboard UI template, layout shell, and light/dark theme system                                    |
-| [KeePass Web (`source-application`)](https://github.com/keepass-web/source-application) | Bishop Bettini     | MIT        | Reference for browser KDBX 3.1/4.x crypto, KeePass merge rules, TOTP, and Google Drive `drive.file` sync |
-| [kdbxweb](https://github.com/keeweb/kdbxweb)                                            | KeeWeb             | MIT        | Reference KDBX 3/4 JavaScript/TypeScript library                                                         |
-| [@varlock/keepass-plugin](https://github.com/dmno-dev/varlock)                          | dmno-dev (Varlock) | MIT        | Ecosystem reference for KeePass secret workflows                                                         |
-| [keepass-node](https://github.com/gesellix/keepass-node)                                | gesellix           | Apache-2.0 | Conceptual inspiration only (no code copied)                                                             |
+- [satnaing/shadcn-admin](https://github.com/satnaing/shadcn-admin) (MIT) — base React + Vite + shadcn/ui dashboard template & light/dark theme setup
+- [keepass-web/source-application](https://github.com/keepass-web/source-application) (MIT) — architectural inspiration for Google Drive `drive.file` sync, conflict handling, and browser KeePass UX
+- [keeweb/kdbxweb](https://github.com/keeweb/kdbxweb) (MIT) — browser KDBX 3/4 library
+- [dmno-dev/varlock](https://github.com/dmno-dev/varlock) (`@varlock/keepass-plugin`, MIT) & [gesellix/keepass-node](https://github.com/gesellix/keepass-node) (Apache-2.0) — KeePass ecosystem references
 
 ## License
 
-MIT — see [`LICENSE`](./LICENSE) and [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md).
+MIT — see [`LICENSE`](./LICENSE).

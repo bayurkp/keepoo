@@ -7,7 +7,7 @@
 
 ## 2. KDBX Engine & Crypto Primitives (`src/core/kdbx/`)
 
-- [ ] 2.1 Implement/integrate KDBX 3.1/4.x parser, serializer, `Credentials`, and `mergeDocuments` behind a clean TypeScript facade in `src/core/kdbx/` (with full MIT attribution in `THIRD_PARTY_NOTICES.md`).
+- [ ] 2.1 Install `kdbxweb` and `hash-wasm` and implement KDBX 3.1/4.x open, save, `Credentials`, and `merge` behind a Web Worker-backed TypeScript facade in `src/core/kdbx/`.
 - [ ] 2.2 Implement TOTP parser/generator (`otpauth://totp` + `TimeOtp-*` + Steam), rejection-sampled `generatePassword`, and `openableUrl` validator in `src/core/kdbx/`.
 - [ ] 2.3 Add Vitest unit tests covering KDBX 3.1/4.x round-trip open/save, invalid password rejection, TOTP vectors, password generator bounds, and URL scheme filtering.
 

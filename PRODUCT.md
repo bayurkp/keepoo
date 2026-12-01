@@ -14,7 +14,7 @@ Kepo is a static, zero-backend KeePass (`.kdbx`) web vault designed to run safel
 - **No backend server**: Kepo MUST never send master passwords, key files, decrypted entries, or raw `.kdbx` bytes to any Kepo-owned server.
 - **No silent overwrites**: Saving to Drive MUST verify the remote `headRevisionId` matches the loaded base version; mismatches trigger a KeePass-compatible merge flow rather than clobbering remote edits.
 - **No broad OAuth scopes by default**: Use Google Drive `drive.file` so only user-selected/created files are accessible and no Google CASA security audit is required for public static deployment.
-- **No unattributed code**: Upstream templates, cryptographic primitives, and design references are explicitly credited in `THIRD_PARTY_NOTICES.md` and `README.md`.
+- **No unattributed code**: Upstream templates and open-source references are credited cleanly in `LICENSE` and `README.md`.
 
 ## Security Boundaries
 

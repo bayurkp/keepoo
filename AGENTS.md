@@ -5,7 +5,6 @@ Client-side, zero-backend KeePass (`.kdbx`) web vault built with React, TypeScri
 **Authorities — read before making product, design, or architectural changes:**
 - `PRODUCT.md` — product scope, security boundaries, and phased roadmap.
 - `DESIGN.md` — visual system, light/dark mode tokens, typography, and layout rules.
-- `THIRD_PARTY_NOTICES.md` — upstream licenses and attribution rules.
 - `openspec/specs/` — functional requirements per capability.
 - `openspec/changes/` — active OpenSpec proposals, designs, and task checklists.
 
@@ -65,8 +64,7 @@ Import rules:
 ## Attribution & Licensing Rules
 
 - **Never claim third-party code or templates as original work.**
-- Retain upstream MIT notices in `LICENSE` and `THIRD_PARTY_NOTICES.md`.
-- If adapting any code from `keepass-web/source-application` (MIT) or `satnaing/shadcn-admin` (MIT), preserve their original copyright headers and add an entry to `THIRD_PARTY_NOTICES.md`.
+- Retain upstream MIT notices in `LICENSE` (and original copyright headers on any adapted upstream files).
 - Do **not** copy code from Apache-2.0 (`gesellix/keepass-node`) or GPL repositories into this MIT codebase.
 
 ## OpenSpec Workflow & Skills

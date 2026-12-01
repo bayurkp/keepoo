@@ -7,7 +7,7 @@ Kepo needs a browser-native KeePass (`.kdbx`) engine and vault workspace built o
 ## What Changes
 
 - Remove `shadcn-admin` demo features (`tasks`, `users`, `chats`, `apps`, template auth demos) while preserving the reusable `shadcn/ui` primitives, `AuthenticatedLayout`, `ThemeProvider` (light/dark/system), `FontProvider`, and `CommandMenu`.
-- Introduce `src/core/kdbx/` with KDBX 3.1 and 4.x parsing, serialization, KeePass-compatible merge (`mergeIn`), password generator, and TOTP support (referenced from MIT-licensed `keepass-web/source-application` / `kdbxweb`, retaining upstream copyright notices in `THIRD_PARTY_NOTICES.md`).
+- Introduce `src/core/kdbx/` with KDBX 3.1 and 4.x parsing, serialization, KeePass-compatible merge (`merge`), password generator, and TOTP support powered by `kdbxweb` + `hash-wasm` (Argon2 WASM) inside a Web Worker.
 - Build the local vault experience: Unlock/Create screen (password + optional key file), group sidebar tree (including Recycle Bin), TanStack Table entry list, entry detail/editor drawer (protected fields, custom fields, attachments, history, live TOTP), auto-clear clipboard, and idle auto-lock.
 
 ## Capabilities
