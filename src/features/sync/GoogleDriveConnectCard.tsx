@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
-import { Cloud, FileKey2, FolderSearch, LockOpen } from 'lucide-react'
-import { toast } from 'sonner'
 import {
   forgetRememberedVault,
   getRememberedMeta,
@@ -19,6 +17,8 @@ import {
   type RemoteFileMetadata,
   requestGoogleAccessToken,
 } from '@/core/storage'
+import { Cloud, FileKey2, FolderSearch, LockOpen } from 'lucide-react'
+import { toast } from 'sonner'
 import { useDriveStore } from '@/stores/drive-store'
 import { useVaultStore } from '@/stores/vault-store'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -179,9 +179,7 @@ export function GoogleDriveConnectCard() {
       await navigate({ to: '/vault' })
     } catch (err) {
       setRememberedMeta(await getRememberedMeta(driveVaultId))
-      setError(
-        err instanceof Error ? err.message : 'Failed to resume session.'
-      )
+      setError(err instanceof Error ? err.message : 'Failed to resume session.')
     } finally {
       setIsBusy(false)
     }

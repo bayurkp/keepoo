@@ -1,10 +1,10 @@
 import { useState } from 'react'
-import { KeyRound, ShieldAlert, Trash2 } from 'lucide-react'
 import { type RememberDuration, type RememberedVaultMeta } from '@/core/cache'
 import {
   isWebAuthnPrfSupported,
   type RememberProtectionMode,
 } from '@/core/crypto'
+import { KeyRound, ShieldAlert, Trash2 } from 'lucide-react'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'

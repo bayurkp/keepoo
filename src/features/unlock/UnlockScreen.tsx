@@ -1,14 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import {
-  FileKey2,
-  FolderOpen,
-  KeyRound,
-  LockOpen,
-  PlusCircle,
-} from 'lucide-react'
-import { toast } from 'sonner'
-import {
   forgetRememberedVault,
   getRememberedMeta,
   type RememberDuration,
@@ -18,6 +10,14 @@ import {
 } from '@/core/cache'
 import { type RememberProtectionMode } from '@/core/crypto'
 import { createDatabase, unlockDatabase } from '@/core/kdbx'
+import {
+  FileKey2,
+  FolderOpen,
+  KeyRound,
+  LockOpen,
+  PlusCircle,
+} from 'lucide-react'
+import { toast } from 'sonner'
 import { useVaultStore } from '@/stores/vault-store'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -33,10 +33,7 @@ import { Label } from '@/components/ui/label'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PasswordInput } from '@/components/password-input'
 import { GoogleDriveConnectCard } from '@/features/sync/GoogleDriveConnectCard'
-import {
-  RememberedSessionBanner,
-  RememberMeFields,
-} from './RememberMeControls'
+import { RememberedSessionBanner, RememberMeFields } from './RememberMeControls'
 
 export function UnlockScreen() {
   const navigate = useNavigate()
@@ -144,9 +141,7 @@ export function UnlockScreen() {
     } catch (err) {
       const meta = await getRememberedMeta(localVaultId)
       setRememberedMeta(meta)
-      setError(
-        err instanceof Error ? err.message : 'Failed to resume session.'
-      )
+      setError(err instanceof Error ? err.message : 'Failed to resume session.')
     } finally {
       setIsBusy(false)
     }

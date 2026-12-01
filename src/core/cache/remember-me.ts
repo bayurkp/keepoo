@@ -80,7 +80,8 @@ async function readRecord(
       const req = tx.objectStore(STORE_NAME).get(vaultId)
       req.onsuccess = () =>
         resolve((req.result as StoredRememberRecord | undefined) ?? null)
-      req.onerror = () => reject(req.error ?? new Error('IndexedDB read failed'))
+      req.onerror = () =>
+        reject(req.error ?? new Error('IndexedDB read failed'))
     })
   } finally {
     db.close()
@@ -94,8 +95,7 @@ async function writeRecord(record: StoredRememberRecord): Promise<void> {
       const tx = db.transaction(STORE_NAME, 'readwrite')
       tx.objectStore(STORE_NAME).put(record)
       tx.oncomplete = () => resolve()
-      tx.onerror = () =>
-        reject(tx.error ?? new Error('IndexedDB write failed'))
+      tx.onerror = () => reject(tx.error ?? new Error('IndexedDB write failed'))
     })
   } finally {
     db.close()
@@ -124,8 +124,7 @@ export async function purgeAllRememberedVaults(): Promise<void> {
       const tx = db.transaction(STORE_NAME, 'readwrite')
       tx.objectStore(STORE_NAME).clear()
       tx.oncomplete = () => resolve()
-      tx.onerror = () =>
-        reject(tx.error ?? new Error('IndexedDB clear failed'))
+      tx.onerror = () => reject(tx.error ?? new Error('IndexedDB clear failed'))
     })
   } finally {
     db.close()
@@ -258,7 +257,9 @@ export async function unlockFromRememberedCache(params: {
   }
   if (now >= record.expiresAt) {
     await forgetRememberedVault(params.vaultId)
-    throw new Error('Remembered session expired. Enter your master credentials.')
+    throw new Error(
+      'Remembered session expired. Enter your master credentials.'
+    )
   }
 
   const aad = buildWrapAad({

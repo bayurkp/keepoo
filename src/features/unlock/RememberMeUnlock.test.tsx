@@ -1,8 +1,8 @@
+import { purgeAllRememberedVaults } from '@/core/cache'
+import { createDatabase, saveDatabase } from '@/core/kdbx'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render } from 'vitest-browser-react'
 import { userEvent } from 'vitest/browser'
-import { purgeAllRememberedVaults } from '@/core/cache'
-import { createDatabase, saveDatabase } from '@/core/kdbx'
 import { useVaultStore } from '@/stores/vault-store'
 import { UnlockScreen } from './UnlockScreen'
 
@@ -34,20 +34,14 @@ describe('UnlockScreen Remember Me flow (TDD)', () => {
     })
 
     const screen = await render(<UnlockScreen />)
-    await userEvent.upload(
-      screen.getByLabelText(/kdbx database file/i),
-      file
-    )
+    await userEvent.upload(screen.getByLabelText(/kdbx database file/i), file)
     await userEvent.fill(
       screen.getByLabelText(/^master password$/i),
       'long-master-password'
     )
 
     // Enable Remember Me for 1 day with Quick PIN
-    await userEvent.selectOptions(
-      screen.getByLabelText(/remember me/i),
-      '1d'
-    )
+    await userEvent.selectOptions(screen.getByLabelText(/remember me/i), '1d')
     await userEvent.fill(screen.getByLabelText(/quick pin/i), '987654')
     await userEvent.click(screen.getByRole('button', { name: /unlock vault/i }))
 
@@ -59,10 +53,7 @@ describe('UnlockScreen Remember Me flow (TDD)', () => {
     await screen.unmount()
     useVaultStore.getState().lockVault()
     const screen2 = await render(<UnlockScreen />)
-    await userEvent.upload(
-      screen2.getByLabelText(/kdbx database file/i),
-      file
-    )
+    await userEvent.upload(screen2.getByLabelText(/kdbx database file/i), file)
 
     await expect
       .element(screen2.getByText(/remembered session available/i))
