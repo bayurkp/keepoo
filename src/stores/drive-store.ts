@@ -33,6 +33,13 @@ interface DriveStoreState {
   ) => Promise<void>
   savePrimaryToDrive: (fetchFn?: typeof fetch) => Promise<DriveActionOutcome>
   mergePrimaryAndSave: (fetchFn?: typeof fetch) => Promise<DriveActionOutcome>
+  pushPrimaryToBackupDrive: (
+    fetchFn?: typeof fetch
+  ) => Promise<DriveActionOutcome>
+  createBackupOnDrive: (
+    filename: string,
+    fetchFn?: typeof fetch
+  ) => Promise<DriveActionOutcome>
 }
 
 function emptySlot(): DriveSlotState {
@@ -184,5 +191,69 @@ export const useDriveStore = create<DriveStoreState>()((set, get) => ({
     vault.markDirty()
 
     return await get().savePrimaryToDrive(fetchFn)
+  },
+
+  pushPrimaryToBackupDrive: async (fetchFn) => {
+    const vault = useVaultStore.getState()
+    const backup = get().slots.backup
+    if (!vault.db) {
+      return { status: 'error', message: 'Unlock a primary vault first.' }
+    }
+    if (!backup.accessToken || !backup.selectedFile) {
+      return {
+        status: 'error',
+        message: 'Connect and select a backup Google Drive file first.',
+      }
+    }
+    const client = new GoogleDriveClient({
+      accessToken: backup.accessToken,
+      fetchFn,
+    })
+    const bytes = await saveDatabase(vault.db)
+    const result = await client.saveFile(
+      backup.selectedFile.id,
+      bytes,
+      backup.selectedFile.headRevisionId
+    )
+    if (result.ok) {
+      get().setSlotFile('backup', result.metadata)
+      return { status: 'saved', message: 'Backup Drive file updated.' }
+    }
+    if (result.reason === 'auth-expired') {
+      get().markAuthExpired('backup')
+      return { status: 'auth-expired', message: result.error }
+    }
+    if (result.reason === 'conflict') {
+      return { status: 'conflict', message: result.error }
+    }
+    return { status: 'error', message: result.error }
+  },
+
+  createBackupOnDrive: async (filename, fetchFn) => {
+    const vault = useVaultStore.getState()
+    const backup = get().slots.backup
+    if (!vault.db) {
+      return { status: 'error', message: 'Unlock a primary vault first.' }
+    }
+    if (!backup.accessToken) {
+      return {
+        status: 'auth-expired',
+        message: 'Connect secondary Google Drive first.',
+      }
+    }
+    const client = new GoogleDriveClient({
+      accessToken: backup.accessToken,
+      fetchFn,
+    })
+    const bytes = await saveDatabase(vault.db)
+    const result = await client.createFile(filename, bytes)
+    if (result.ok) {
+      get().setSlotFile('backup', result.metadata)
+      return {
+        status: 'saved',
+        message: `Created backup ${result.metadata.name} on Drive.`,
+      }
+    }
+    return { status: 'error', message: result.error }
   },
 }))

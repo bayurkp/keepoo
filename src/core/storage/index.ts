@@ -25,3 +25,11 @@ export type {
   StorageProvider,
   StorageSlot,
 } from './types'
+export {
+  compareVaultTargets,
+  formatBytes,
+  truncateHash,
+  type VaultComparisonResult,
+  type VaultComparisonStatus,
+  type VaultTargetSummary,
+} from './vault-compare'
