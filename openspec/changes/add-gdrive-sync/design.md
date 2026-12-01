@@ -19,7 +19,9 @@
 
 1. **`drive.file` + Google Picker**:
    - Chosen over `drive` scope so personal static deployments don't require Google app verification.
-2. **Metadata fields requested**:
+2. **Fork-friendly OAuth Configuration**:
+   - Read Google `clientId`, `appId`, and `apiKey` from `VITE_GOOGLE_*` env vars with an optional runtime override in Settings UI (stored in `localStorage` since these are public OAuth client identifiers, never secrets), allowing forks and self-hosted static builds to configure their own Authorized JavaScript origin without code edits.
+3. **Metadata fields requested**:
    - `id,name,size,modifiedTime,headRevisionId,sha256Checksum,trashed` — supports both revision locking and Phase 3 backup comparison.
 
 ## Risks / Trade-offs

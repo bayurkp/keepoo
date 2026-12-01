@@ -2,7 +2,7 @@
 
 ## Vision
 
-Kepo is a static, zero-backend KeePass (`.kdbx`) web vault designed to run safely on static hosting (such as GitHub Pages) while staying practical for daily use across devices:
+Kepo is a static, zero-backend KeePass (`.kdbx`) web vault designed to run safely on **any** static hosting (GitHub Pages at `/<repo>/`, user forks, Cloudflare Pages, Netlify, or custom domains at `/`) while staying practical for daily use across devices:
 
 1. **Open & edit `.kdbx` vaults entirely in the browser** (KDBX 3.1 and 4.x, AES/ChaCha20, Argon2d/Argon2id/AES-KDF, key files, protected fields, attachments, history, and TOTP).
 2. **Cloud-first without lock-in**, starting with **Google Drive** (`drive.file` + Google Picker), behind an extensible `StorageProvider` abstraction ready for OneDrive and local File System Access API later.

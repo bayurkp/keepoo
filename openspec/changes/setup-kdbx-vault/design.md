@@ -22,8 +22,9 @@ Kepo starts from the `shadcn-admin` Vite + React 19 + TypeScript + Tailwind CSS 
    - Install `kdbxweb` (MIT) and `hash-wasm` (MIT) via pnpm so all KDBX 3.1/4.x parsing, serialization, Argon2d/Argon2id WASM acceleration, and `merge` run natively in a Web Worker without copying third-party source modules into `src/` or blocking the React UI thread.
 2. **In-Memory Store Only**:
    - Decrypted `Kdbx` instance and unlocked credentials stay strictly in `useVaultStore` (Zustand memory only), cleared on `lock()` and `beforeunload` warning when dirty.
-3. **Route Cleanup**:
+3. **Route Cleanup & Portable Static Hosting**:
    - Replace demo routes with `/`, `/vault`, `/sync` (placeholder until `add-gdrive-sync`), and `/settings` (security + appearance).
+   - Configure `vite.config.ts` with `base: process.env.VITE_BASE_PATH ?? '/'` and pass `basepath: import.meta.env.BASE_URL` to TanStack Router (plus SPA fallback for GitHub Pages) so both root deployments (`/`) and subpath deployments (`/<repo>/` for `bayurkp.github.io/keepoo` or forks) work seamlessly.
 
 ## Risks / Trade-offs
 
