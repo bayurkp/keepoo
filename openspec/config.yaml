@@ -1,0 +1,21 @@
+schema: spec-driven
+
+context: |
+  Project: Kepo (keepoo) — 100% client-side static KeePass (.kdbx) web vault.
+  Stack: React 19, TypeScript, Vite, Tailwind CSS v4, shadcn/ui (Radix UI), TanStack Router, TanStack Table, Zustand, Zod.
+  Language: en (Write all OpenSpec artifacts in English; keep SHALL/MUST keywords in English).
+  Authorities at repo root (cite, do not restate):
+  - PRODUCT.md: product scope, security boundaries, cloud sync & backup model, and roadmap.
+  - DESIGN.md: visual tokens (light + dark mode), typography, vault UX & security affordances.
+  - AGENTS.md: coding conventions, attribution/licensing rules, verification baseline, OpenSpec workflow.
+  - THIRD_PARTY_NOTICES.md: upstream MIT/Apache-2.0 references and required copyright notices.
+  Naming: change IDs are kebab-case, verb-led, at most 4 words (add-, update-, setup-, refactor-, fix-).
+  Capabilities under specs/ are kebab-case nouns for one behavior area (e.g., kdbx-engine, vault-ui, gdrive-sync, drive-backup, remember-me-cache).
+  Verification baseline before any commit: lint + format:check + build + test green.
+
+rules:
+  proposal:
+    - Always state explicit security boundaries and what is out of scope.
+    - Reference upstream MIT inspirations cleanly without claiming third-party authorship.
+  tasks:
+    - Order tasks in small, verifiable vertical slices with unit/browser tests included.
